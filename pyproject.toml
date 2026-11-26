@@ -1,0 +1,34 @@
+[project]
+name = "localsubspacead"
+version = "0.1.0"
+description = "LocalSubspaceAD: few-shot anomaly detection with a mixture of local PCA subspaces"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "cuml-cu13>=26.8.0",  # k-means on the GPU (brings cupy)
+    "lightning>=2.5",
+    "numpy",
+    "pandas>=2",
+    "pillow",
+    "scikit-learn>=1.7.2",
+    "scipy>=1.15.3",
+    "torch>=2.14.0",
+    "torchvision>=0.29.0",
+    "tqdm>=4.70.1",
+    "transformers>=5.17.0",
+]
+
+[project.scripts]
+localsubspacead = "localsubspacead.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["localsubspacead"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
