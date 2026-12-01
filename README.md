@@ -9,12 +9,29 @@ upsampled and blurred, and the image score is the mean of the top 1% of the map.
 
 ## Installation
 
-Needs Python 3.14 and an NVIDIA GPU with CUDA 13 (k-means runs on the GPU through cuML).
-DINOv2-G at 672 px with batch size 4 fits a 24 GB card.
+Needs Python 3.14. The experiments need an NVIDIA GPU with CUDA 13 (k-means runs on the
+GPU through cuML). DINOv2-G at 672 px with batch size 4 fits a 24 GB card.
 
 ```bash
-uv sync          # or: pip install -e .
+uv sync                                       # everything, for the experiments
+pip install -e ".[experiments,cuml]"          # the same with pip
+pip install -e .                              # the core only: torch and numpy
 ```
+
+The core is `LocalSubspaceDetector`, the model as a plain torch module, with `LocalPCA`,
+`kmeans_partition` and the scoring helpers. It takes any extractor that maps
+`(B, 3, H, W)` images to `(B, h*w, C)` patch tokens and has `patch_size`, `num_states`
+and `hidden_states`:
+
+```python
+from localsubspacead import LocalSubspaceDetector
+
+detector = LocalSubspaceDetector(extractor).fit(support_images)  # or an iterable of batches
+out = detector(test_images)  # {"pred_score": (B,), "anomaly_map": (B, 1, H, W)}
+```
+
+Its k-means runs in torch by default; `kmeans_backend="cuml"` (the `cuml` extra) is the
+one the experiments and the published results use. The two give different partitions.
 
 ## Data
 
@@ -97,9 +114,11 @@ file per image, which speeds up repeated runs.
 
 | file | contents |
 | --- | --- |
-| `localsubspacead/model.py` | `LocalSubspaceAD`: fitting, patch scores, anomaly maps |
-| `localsubspacead/lpca.py` | `LocalPCA`: the mixture of local PCA subspaces |
-| `localsubspacead/partition.py` | the k-means partition of the support patches |
+| `localsubspacead/detector.py` | `LocalSubspaceDetector`: fitting, patch scores, anomaly maps (core) |
+| `localsubspacead/lpca.py` | `LocalPCA`: the mixture of local PCA subspaces (core) |
+| `localsubspacead/partition.py` | the k-means partition of the support patches, torch or cuML (core) |
+| `localsubspacead/scoring.py` | anomaly maps and image scores from patch scores (core) |
+| `localsubspacead/model.py` | `LocalSubspaceAD`: the detector as a Lightning module for the experiments |
 | `localsubspacead/extractor.py` | DINOv2 / DINOv3 patch features |
 | `localsubspacead/data.py` | datasets, few-shot sampling, rotation augmentation |
 | `localsubspacead/metrics.py`, `evaluation.py` | metrics and scoring per category and defect type |

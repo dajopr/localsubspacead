@@ -11,10 +11,16 @@ import argparse
 import os
 from pathlib import Path
 
-import pandas as pd
+try:
+    import pandas as pd
 
-from localsubspacead.data import SPECS
-from localsubspacead.evaluation import BEST_F1_METRICS, METRICS
+    from localsubspacead.data import SPECS
+    from localsubspacead.evaluation import BEST_F1_METRICS, METRICS
+except ImportError as e:
+    raise SystemExit(
+        f"localsubspacead: the CLI needs the experiments extra ({e}); "
+        "install localsubspacead[experiments]"
+    ) from e
 
 ROOT_VARIABLES = {"mvtec": "MVTEC_ROOT", "visa": "VISA_ROOT", "realiad": "REALIAD_ROOT"}
 

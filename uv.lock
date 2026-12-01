@@ -844,34 +844,49 @@ name = "localsubspacead"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "cuml-cu13" },
-    { name = "lightning" },
     { name = "numpy" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'emscripten' or sys_platform == 'win32'" },
+    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+]
+
+[package.optional-dependencies]
+cuml = [
+    { name = "cuml-cu13" },
+]
+experiments = [
+    { name = "lightning" },
     { name = "pandas" },
     { name = "pillow" },
     { name = "scikit-learn" },
     { name = "scipy" },
-    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'emscripten' or sys_platform == 'win32'" },
-    { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
     { name = "torchvision" },
     { name = "tqdm" },
     { name = "transformers" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "localsubspacead", extra = ["cuml", "experiments"] },
+]
+
 [package.metadata]
 requires-dist = [
-    { name = "cuml-cu13", specifier = ">=26.8.0" },
-    { name = "lightning", specifier = ">=2.5" },
+    { name = "cuml-cu13", marker = "extra == 'cuml'", specifier = ">=26.8.0" },
+    { name = "lightning", marker = "extra == 'experiments'", specifier = ">=2.5" },
     { name = "numpy" },
-    { name = "pandas", specifier = ">=2" },
-    { name = "pillow" },
-    { name = "scikit-learn", specifier = ">=1.7.2" },
-    { name = "scipy", specifier = ">=1.15.3" },
+    { name = "pandas", marker = "extra == 'experiments'", specifier = ">=2" },
+    { name = "pillow", marker = "extra == 'experiments'" },
+    { name = "scikit-learn", marker = "extra == 'experiments'", specifier = ">=1.7.2" },
+    { name = "scipy", marker = "extra == 'experiments'", specifier = ">=1.15.3" },
     { name = "torch", specifier = ">=2.14.0" },
-    { name = "torchvision", specifier = ">=0.29.0" },
-    { name = "tqdm", specifier = ">=4.70.1" },
-    { name = "transformers", specifier = ">=5.17.0" },
+    { name = "torchvision", marker = "extra == 'experiments'", specifier = ">=0.29.0" },
+    { name = "tqdm", marker = "extra == 'experiments'", specifier = ">=4.70.1" },
+    { name = "transformers", marker = "extra == 'experiments'", specifier = ">=5.17.0" },
 ]
+provides-extras = ["experiments", "cuml"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "localsubspacead", extras = ["experiments", "cuml"] }]
 
 [[package]]
 name = "markdown-it-py"

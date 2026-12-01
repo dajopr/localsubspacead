@@ -6,18 +6,29 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
+# The core (LocalSubspaceDetector, LocalPCA, kmeans_partition, scoring) is torch only
 dependencies = [
-    "cuml-cu13>=26.8.0",  # k-means on the GPU (brings cupy)
-    "lightning>=2.5",
     "numpy",
+    "torch>=2.14.0",
+]
+
+[project.optional-dependencies]
+# LocalSubspaceAD as a Lightning module, the datasets, the extractor, the evaluation, the
+# experiment grid and the CLI
+experiments = [
+    "lightning>=2.5",
     "pandas>=2",
     "pillow",
     "scikit-learn>=1.7.2",
     "scipy>=1.15.3",
-    "torch>=2.14.0",
     "torchvision>=0.29.0",
     "tqdm>=4.70.1",
     "transformers>=5.17.0",
+]
+# k-means on the GPU (brings cupy): kmeans_partition(..., backend="cuml"), the default of
+# LocalSubspaceAD and the published results
+cuml = [
+    "cuml-cu13>=26.8.0",
 ]
 
 [project.scripts]
@@ -32,3 +43,7 @@ packages = ["localsubspacead"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[dependency-groups]
+# `uv sync` installs everything, as before
+dev = ["localsubspacead[experiments,cuml]"]
